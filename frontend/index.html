@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Study planner</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <h1>AI Study Planner</h1>
+        <nav>
+            <a href="#">Dashboard</a>
+            <a href="#">My Subjects</a>
+            <a href="#">My Schedule</a>
+            <a href="#">Progress</a>
+        </nav>
+    </header>
+    <main>
+        <section>
+            <h2>Your Study Dashboard</h2>
+            <p>Welcome back! Let's plan your studies.</p>
+            <div class="cards-container">
+                <div class="card">
+                    <h3>Exam Countdown</h3>
+                    <p id="examCountdown">15 Days</p>
+                </div>
+                <div class="card">
+                    <h3>Today's Tasks</h3>
+                    <p id="totalCount">5 Tasks</p>
+                </div>
+                <div class="card">
+                    <h3>Completed Tasks</h3>
+                    <p id="completedCount">2 of 5 Completed</p>
+                    <progress id="progressBar" value="2" max="5"></progress>
+                </div>
+
+            </div>
+        </section>
+
+        <section>
+            <h2>Today's Tasks</h2>
+            <input type="text" id="newTaskInput" placeholder="Enter your task">
+            <input type="button" id="addTaskBtn" value="Add Task">
+            <p id="emptyMessage"></p>
+            <ul id="taskList">
+            </ul>
+        </section>
+
+        <section>
+            <h2>Study Progress</h2>
+            <progress  id="studyProgress" value="0" max="0"></progress>
+            <p id="studyProgressText">No tasks yet</p>
+        </section>
+
+        <section>
+            <form method="post">
+                <fieldset>
+                    <legend>Study Plan Details</legend>
+                <label for="subject" >Subject Name</label>
+                <input type="text" id="subject" name="subject" required>
+                <label for="examdate">Exam Date</label>
+                <input type="date" id="examdate" name="examdate" required>
+                <label for="studyhour" >Daily Study Hours</label>
+                <input type="number" id="studyhour"  name="studyhour" min="1" max="12" required>
+                <label for="studylevel">
+                    Study level
+                    <select name="level" id="studylevel" required>
+                        <option value="">Choose your Level</option>
+                        <option value="Beginner">Beginner</option>
+                        <option value="Intermediate">Intermediate</option>
+                        <option value="Advanced">Advanced</option>
+                    </select>
+                </label>
+                <label for="weaktopics">Weak Subject/Topics
+                    <textarea name="weak" id="weaktopics" placeholder="Describe difficult subject or topic here"></textarea>
+                </label>
+                <label for="topics">Topics / Syllabus
+                    <textarea name="topics" id="topics" placeholder="Enter your topics separated by commas"></textarea>
+                </label>
+                <input id="generateBtn" type="submit" value="Generate Study Plan">
+                </fieldset>
+            </form>
+        </section>
+
+        <section>
+            <h2>Your AI Study Plan</h2>
+            <div id="studyPlan">
+                <p>Your personalized study plan will appear here.</p>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>AI Study Planner - Study smarter, not harder.</p>
+    </footer>
+    <script src="script.js"></script>
+</body>
+</html>
