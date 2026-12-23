@@ -16,6 +16,9 @@ const studyProgress = document.getElementById("studyProgress");
 const emptyMessage = document.getElementById("emptyMessage");
 const examCountdown = document.getElementById("examCountdown");
 const studyProgressText = document.getElementById("studyProgressText");
+const taskSubject = document.getElementById("taskSubject");
+let subjectsList = [];
+let subjectList = document.getElementById("subjectList")
 updateDashboard();
 
 
@@ -26,13 +29,18 @@ taskbutton.addEventListener("click",async function() {
         alert("Please enter a task");
         return;
     }
+    if(taskSubject.value==""){
+        alert("Please select a subject");
+        return;
+    }
     const response = await fetch("http://127.0.0.1:8000/tasks",{
         method:"POST",
         headers:{
             "Content-Type":"application/json"
         },
         body: JSON.stringify({
-            title:taskValue
+            title:taskValue,
+            subject_id: Number(taskSubject.value)
         })
     });
     if (response.ok){
@@ -102,7 +110,7 @@ tasklist.addEventListener("change",function(){
 
 
 
-button.addEventListener("click",function(event){
+button.addEventListener("click", async function(event){
     event.preventDefault();
     console.log("generate button clicked!");
     const value = subjectname.value.trim()
@@ -171,6 +179,41 @@ button.addEventListener("click",function(event){
         return
     }
 
+    const response = await fetch("http://127.0.0.1:8000/subjects",{
+        method:"POST",
+        headers:{
+            "Content-Type":"application/json"
+        },
+        body: JSON.stringify({
+            name:value,
+            exam_date:examdate.value
+        })
+    });
+    if(response.ok){
+        const okResponse = await response.json()
+        console.log(okResponse);
+        await loadSubjects();
+        subjectname.value = "";
+        examdate.value = "";
+        studyhour.value = "";
+        studylevel.value = "";
+        weak.value = "";
+        topics.value = "";
+        
+    }else{
+        const errorResponse = await response.json();
+        alert(errorResponse.detail);
+        subjectname.value = "";
+        examdate.value = "";
+        studyhour.value = "";
+        studylevel.value = "";
+        weak.value = "";
+        topics.value = "";
+        return
+        
+        
+    }
+
     console.log(studyData);
     if (difference<0){
         studyPlan.textContent="Your Exam Date has been passed";
@@ -208,6 +251,7 @@ button.addEventListener("click",function(event){
         }
         
     }
+
     studyPlan.innerHTML +=`<h3>topics/syllabus</h3>`
     studyPlan.innerHTML += `<ul>`;
     topicArray.forEach(topic => {
@@ -238,6 +282,46 @@ button.addEventListener("click",function(event){
 
 });
     
+async function loadSubjects(){
+    const response = await fetch(`http://127.0.0.1:8000/subjects`);
+    const data = await response.json();
+    subjectsList = data.Subjects;
+    taskSubject.innerHTML=""
+    const placeholder = document.createElement("option");
+    placeholder.textContent = "Select Subject";
+    placeholder.value = "";
+    taskSubject.appendChild(placeholder)
+    data.Subjects.forEach(function(subject){
+        const option = document.createElement("option");
+        option.textContent = subject.name
+        option.value = subject.id
+        taskSubject.appendChild(option)
+    })
+    subjectList.innerHTML="";
+    subjectsList.forEach((subject)=>{
+        const li = document.createElement("li");
+        li.textContent = subject.name;
+        const deleteSubject = document.createElement("button");
+        deleteSubject.textContent="X";
+        li.appendChild(deleteSubject);
+        subjectList.appendChild(li);
+        deleteSubject.addEventListener("click", async function(){
+            const response =  await fetch(`http://127.0.0.1:8000/subjects/${subject.id}`,{
+                method: "DELETE"
+            });
+            if (response.ok){
+                await loadSubjects();
+                await loadTasks();
+                alert(`deleted ${subject.name}`)
+            }
+            if(!response.ok){
+                const data = await response.json();
+                alert(data.detail);
+            }
+        })
+    })
+    
+};
 
 async function loadTasks() {
     const response = await fetch("http://127.0.0.1:8000/tasks");
@@ -246,6 +330,13 @@ async function loadTasks() {
 
     tasklist.innerHTML ="";
     data.tasks.forEach(function(task){
+        console.log(task);
+        const subject = subjectsList.find((subject)=>{
+            return subject.id === task.subject_id;
+        })
+        console.log(subject.name);
+        
+        
         const li = document.createElement("li");
         li.dataset.taskId = task.id;
 
@@ -270,8 +361,12 @@ async function loadTasks() {
             }
         });
 
-        const label = document.createElement("label")
-        label.textContent = task.title;
+        const label = document.createElement("label");
+        if(subject){
+            label.textContent = `${task.title}----${subject.name}`;
+        }else{
+            label.textContent=`${task.title}----Unknown Subjects`
+        }
 
         const deleteButton = document.createElement("button")
         deleteButton.textContent = "Delete";
@@ -295,6 +390,12 @@ async function loadTasks() {
 
     updateDashboard();
 }
+async function initializeApp() {
+    await loadSubjects();
+    await loadTasks();
+}
 
-loadTasks();
+initializeApp();
+
+
     

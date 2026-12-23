@@ -1,7 +1,9 @@
 from fastapi import FastAPI
 from routes.tasks import router as tasks_router
+from routes.subjects import router as subjects_router
 from database.connection import engine,Base
 from models.task import Task
+from models.subject import Subject
 from fastapi.middleware.cors import CORSMiddleware
 Base.metadata.create_all(bind=engine)
 
@@ -17,6 +19,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 app.include_router(tasks_router)
+app.include_router(subjects_router)
 
 @app.get("/")
 def home():

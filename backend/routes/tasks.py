@@ -1,7 +1,7 @@
 from fastapi import APIRouter,Depends,HTTPException
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import SQLAlchemyError
-
+from models.subject import Subject
 from models.task import TaskCreate,Task,TaskUpdate
 from database.connection import get_db
 router = APIRouter()
@@ -22,7 +22,19 @@ def get_tasks(db:Session = Depends(get_db)):
 @router.post("/tasks",status_code=201)
 def create_task(task:TaskCreate,db:Session = Depends(get_db)):
     try:
-        new_task= Task(title=task.title)
+        subject = db.query(Subject).filter(
+            Subject.id == task.subject_id
+        ).first()
+
+        if subject is None:
+            raise HTTPException(
+                status_code=404,
+                detail="Subject not found"
+            )
+        new_task= Task(
+            title=task.title,
+            subject_id = task.subject_id
+            )
         db.add(new_task)
         db.commit()
         db.refresh(new_task)
