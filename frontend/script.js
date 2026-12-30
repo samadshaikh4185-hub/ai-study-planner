@@ -104,10 +104,64 @@ tasklist.addEventListener("change",function(){
     updateDashboard();
 })
 
+function decodeHTML(text) {
+    const textarea = document.createElement("textarea");
+    textarea.innerHTML = text;
+    return textarea.value;
+}
 
 
+function formatStudyPlan(text) {
+    text = decodeHTML(text);
 
+    // Convert headings
+    let formattedResponse = text.replace(
+        /^## (.*)$/gm,
+        "<h2>$1</h2>"
+    );
 
+    // Convert bold text
+    formattedResponse = formattedResponse.replace(
+        /\*\*(.*?)\*\*/g,
+        "<strong>$1</strong>"
+    );
+
+    // Convert numbered lists first
+    formattedResponse = formattedResponse.replace(
+        /^(\d+)\.\s+(.*)$/gm,
+        '<li data-list="number">$2</li>'
+    );
+
+    // Convert bullet lists
+    formattedResponse = formattedResponse.replace(
+        /^[-*]\s+(.*)$/gm,
+        '<li data-list="bullet">$1</li>'
+    );
+
+    // Wrap numbered list items
+    formattedResponse = formattedResponse.replace(
+        /(<li data-list="number">.*?<\/li>\n?)+/g,
+        function(match) {
+            return "<ol>" + match.replace(/ data-list="number"/g, "") + "</ol>";
+        }
+    );
+
+    // Wrap bullet list items
+    formattedResponse = formattedResponse.replace(
+        /(<li data-list="bullet">.*?<\/li>\n?)+/g,
+        function(match) {
+            return "<ul>" + match.replace(/ data-list="bullet"/g, "") + "</ul>";
+        }
+    );
+
+    // Convert remaining non-empty lines into paragraphs
+    formattedResponse = formattedResponse.replace(
+        /^(?!<h2>|<ul>|<ol>|<li>|<\/ul>|<\/ol>|<p>|<\/p>|$)(.+)$/gm,
+        "<p>$1</p>"
+    );
+
+    return formattedResponse;
+}
 
 
 button.addEventListener("click", async function(event){
@@ -130,7 +184,7 @@ button.addEventListener("click", async function(event){
     console.log(difference);
 
     const weakTopics = weak.value;
-    const weakArray = weakTopics.split(",").map(topic=>topic.trim());
+    
     const topicList=topics.value
 
     let studyData ={
@@ -141,23 +195,7 @@ button.addEventListener("click", async function(event){
         differencee:difference,
         weakTopics:weakTopics,
         topics:topicList
-    }
-    const topicArray = studyData.topics.split(",").map(topic => topic.trim());
-    const hoursPerTopic = studyData.dailyHours/topicArray.length
-    const fullHours = Math.floor(hoursPerTopic);
-
-    const decimalPart = hoursPerTopic % 1;
-
-    const minutes = Math.round(decimalPart * 60);   
-    
-
-    
-    const formattedTopics = topicArray.join(", ");
-
-    const conceptHours=studyData.dailyHours*0.5;
-    const practiceHours=studyData.dailyHours*0.25;
-    const revisionHours=studyData.dailyHours*0.25;
-    
+    }    
     if(value===""){
         alert("Please Enter a Subject Name!")
         return
@@ -215,72 +253,27 @@ button.addEventListener("click", async function(event){
     }
 
     console.log(studyData);
-    if (difference<0){
-        studyPlan.textContent="Your Exam Date has been passed";
+    const responsee = await fetch("http://127.0.0.1:8000/ai/generate-plan",{
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(studyData)
+
+    });
+    if(responsee.ok){
+        const okkResponse = await responsee.json();
+        console.log(okkResponse);
+        studyPlan.innerHTML = formatStudyPlan(okkResponse.study_plan); 
     }else{
-        studyPlan.innerHTML=`
-        <h3>Subject:${studyData.subject}</h3>
-        <p>Daily Study Hours: ${studyData.dailyHours}</p>
-        <p>Concepts: ${conceptHours} Hours</p>
-        <p>Practice: ${practiceHours} Hours</p>
-        <p>Revision: ${revisionHours} Hours</p>
-        <p>Level: ${studyData.level}</p>
-        <p>Exam Date: ${studyData.examdate}</p>
-        <p>Remaining Days: ${studyData.differencee}</p>
-        <p>Weak Topic: ${studyData.weakTopics}</p>
-        `;
-        
-        if(studyData.level=="Beginner"){
-            studyPlan.innerHTML+=`<p>Focus on understanding the basics first!</p>`
-        }else if(studyData.level=="Intermediate"){
-            studyPlan.innerHTML+=`<p>Focus on concepts and solve coding problems daily!</p>`
-        }else{
-            studyPlan.innerHTML+=`<p>Focus on challenging problems and mock tests!</p>`;
-        }
-        if(difference>30){
-            studyPlan.innerHTML+=`<p class="prep prep-green">You have enough time to prepare!</p>`;
-        }else if(difference>15){
-            studyPlan.innerHTML+=`<p class="prep prep-orange">Yes lets prepare</p>`;
-        }else if(difference<=15 && difference>5){
-            studyPlan.innerHTML+=`<p class="prep prep-orange">yes we can practice imp questions</p>`;
-        }else{
-            studyPlan.innerHTML+=`<p class="prep prep-red">Focus more on revision!</p>`;
-        }
-        if(studyData.weakTopics!==""){
-            studyPlan.innerHTML+=`<p>Give extra time to your weak topics and practice related questions daily!</p>`
-        }
-        
+        const errorResponse = await responsee.json();
+        alert(errorResponse.detail);
+
     }
 
-    studyPlan.innerHTML +=`<h3>topics/syllabus</h3>`
-    studyPlan.innerHTML += `<ul>`;
-    topicArray.forEach(topic => {
-        const isWeak = weakArray.includes(topic)
-        
-        let totalTopicHours;
-        if (isWeak===true){
-            let extraTime= hoursPerTopic*0.5
-            totalTopicHours = hoursPerTopic + extraTime
-            console.log("This is a weak topic");
-            
-        }else{
-            totalTopicHours = hoursPerTopic
-            console.log("This is a strong topic");
-            
-        }
-        let fullHours = Math.floor(totalTopicHours);
-        let decimalPart = totalTopicHours % 1;
-        let minutes = Math.round(decimalPart * 60);
-        
-        console.log(`${fullHours} Hours ${minutes} Minutes`);
-        studyPlan.innerHTML+=`<li>${topic}: ${fullHours} Hours ${minutes} Minutes</li>`
-    });
-    studyPlan.innerHTML += `</ul>`;
-    
-
-    alert("Your study plan will be generated soon!")
-
 });
+
+
     
 async function loadSubjects(){
     const response = await fetch(`http://127.0.0.1:8000/subjects`);

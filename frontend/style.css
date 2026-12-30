@@ -301,3 +301,64 @@ footer {
     margin: 0;
 }
 
+
+/* AI Study Plan Formatting */
+
+#studyPlan {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 28px;
+    line-height: 1.8;
+    color: #334155;
+}
+
+/* Main headings */
+#studyPlan h1 {
+    font-size: 25px;
+    color: #1e3a8a;
+    margin: 0 0 18px;
+}
+
+#studyPlan h2 {
+    font-size: 21px;
+    color: #1e40af;
+    margin: 28px 0 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+/* Paragraphs */
+#studyPlan p {
+    font-size: 15px;
+    line-height: 1.8;
+    margin: 10px 0;
+}
+
+/* Bold text */
+#studyPlan strong {
+    color: #0f172a;
+    font-weight: 700;
+}
+
+/* Lists */
+#studyPlan ul,
+#studyPlan ol {
+    padding-left: 25px;
+    margin: 12px 0 20px;
+}
+
+#studyPlan ul {
+    list-style-type: disc;
+}
+
+#studyPlan ol {
+    list-style-type: decimal;
+}
+
+#studyPlan li {
+    display: list-item;
+    margin-bottom: 9px;
+    padding-left: 4px;
+    line-height: 1.7;
+}

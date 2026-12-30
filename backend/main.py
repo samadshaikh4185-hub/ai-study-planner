@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 from routes.tasks import router as tasks_router
 from routes.subjects import router as subjects_router
+from routes.ai import router as ai_router
 from database.connection import engine,Base
 from models.task import Task
 from models.subject import Subject
@@ -20,6 +21,7 @@ app.add_middleware(
 )
 app.include_router(tasks_router)
 app.include_router(subjects_router)
+app.include_router(ai_router)
 
 @app.get("/")
 def home():
